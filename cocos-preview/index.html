@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>午后归篮 · 第 1 关 卧室</title>
+<style>
+  :root {
+    --ink: #5C3D32;
+    --ink-soft: #7A5648;
+    --sun: #F0B34A;
+    --sun-deep: #E89A3A;
+    --paper: #F6E6C8;
+    --wall: #F3D7B0;
+    --wall-shadow: #E7C49A;
+    --floor: #E8C9A0;
+    --floor-deep: #D4B08A;
+    --wood: #C98962;
+    --wood-deep: #A86B48;
+    --linen: #F3E4D0;
+    --blush: #E8A090;
+    --sage: #A8B892;
+    --cat: #D9A36A;
+    --cat-dark: #B07848;
+    --sky: #F7C98A;
+    --sky2: #F3E0B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+  html, body {
+    height: 100%;
+    background: #3a2a22;
+    font-family: "Noto Sans CJK SC", "Noto Sans CJK SC Regular", "Noto Sans SC", "PingFang SC", sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    touch-action: none;
+  }
+  #stage {
+    width: 390px; height: 844px;
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--wall);
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  }
+  @media (max-height: 860px), (max-width: 400px) {
+    #stage { transform: translate(-50%, -50%) scale(min(100vw / 390, 100vh / 844)); transform-origin: center center; }
+  }
+
+  /* ---- cover ---- */
+  #cover, #win {
+    position: absolute; inset: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 20%, #F7D9A0 0%, transparent 55%),
+      linear-gradient(180deg, #F6C47A 0%, #EED0A0 42%, #E8C39A 100%);
+  }
+  #cover h1, #win h1 {
+    font-family: "Noto Serif CJK SC", "Noto Serif SC", serif;
+    font-size: 42px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255,255,255,.4);
+  }
+  #cover .sub, #win .sub { margin-top: 8px; font-size: 15px; color: var(--ink-soft); letter-spacing: 0.12em; }
+  #cover .hint { margin-top: 28px; font-size: 13px; color: var(--ink-soft); opacity: .85; text-align: center; line-height: 1.7; padding: 0 40px; }
+  button.start {
+    margin-top: 36px;
+    border: none; cursor: pointer;
+    background: var(--ink); color: #F8EBD8;
+    padding: 12px 36px; border-radius: 999px;
+    font-size: 16px; letter-spacing: 0.14em;
+    box-shadow: 0 6px 0 #3a241c;
+  }
+  button.start:active { transform: translateY(2px); box-shadow: 0 4px 0 #3a241c; }
+  #cover.hidden, #win.hidden { display: none; }
+  .cover-cat { width: 86px; height: 70px; margin-bottom: 18px; }
+
+  /* ---- room ---- */
+  #game { position: absolute; inset: 0; }
+  .sky {
+    position: absolute; left: 28px; top: 64px; width: 150px; height: 150px;
+    border-radius: 18px 18px 8px 8px;
+    background: linear-gradient(180deg, #F7C98A 0%, #F8E0B0 70%, #F3D4A0 100%);
+    box-shadow: inset 0 0 0 6px #d9a878, 0 8px 18px rgba(160,90,40,.12);
+    overflow: hidden;
+  }
+  .sky::after {
+    content: ""; position: absolute; right: -20px; top: -10px;
+    width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle, #FFF3C8 0%, #F0B34A 55%, transparent 70%);
+    opacity: .95;
+  }
+  .curtain {
+    position: absolute; width: 28px; height: 168px; top: 52px;
+    background: linear-gradient(90deg, #E8A090, #F0B8A8 50%, #E09080);
+    border-radius: 4px 4px 10px 10px;
+  }
+  .curtain.l { left: 18px; }
+  .curtain.r { left: 168px; }
+  .sill {
+    position: absolute; left: 18px; top: 214px; width: 178px; height: 14px;
+    background: #E8D0B0; border-radius: 3px;
+    box-shadow: 0 3px 0 #c9aa86;
+  }
+
+  .bed {
+    position: absolute; left: 18px; top: 268px; width: 210px; height: 210px;
+  }
+  .headboard {
+    position: absolute; left: 8px; top: 0; width: 194px; height: 36px;
+    background: linear-gradient(180deg, #B87A52, #A86B48);
+    border-radius: 8px 8px 2px 2px;
+  }
+  .mattress {
+    position: absolute; left: 0; top: 28px; width: 210px; height: 170px;
+    background: linear-gradient(180deg, #F7E8D4, #EED8C0);
+    border-radius: 10px;
+    box-shadow: 0 10px 0 #c9a07a, 0 16px 18px rgba(120,70,30,.18);
+  }
+  .quilt {
+    position: absolute; left: 10px; top: 70px; width: 190px; height: 112px;
+    background:
+      repeating-linear-gradient(90deg, #E8A090 0 18px, #F0C4B4 18px 36px);
+    border-radius: 8px;
+    opacity: .92;
+    box-shadow: inset 0 -8px 0 rgba(180,80,60,.08);
+  }
+  .pillow {
+    position: absolute; left: 22px; top: 38px; width: 76px; height: 32px;
+    background: #F8F0E4; border-radius: 16px;
+    box-shadow: 0 3px 0 #dcc8b0;
+  }
+  .pillow.b { left: 108px; }
+
+  .desk {
+    position: absolute; right: 8px; top: 292px; width: 132px; height: 150px;
+  }
+  .desk-top {
+    position: absolute; left: 0; top: 36px; width: 132px; height: 16px;
+    background: #C98962; border-radius: 4px;
+    box-shadow: 0 4px 0 #A86B48;
+  }
+  .desk-leg { position: absolute; width: 10px; height: 86px; top: 52px; background: #A86B48; border-radius: 0 0 3px 3px; }
+  .desk-leg.l { left: 10px; }
+  .desk-leg.r { right: 10px; }
+  .lamp {
+    position: absolute; left: 18px; top: 0; width: 22px; height: 42px;
+  }
+  .lamp-pole { position: absolute; left: 9px; top: 18px; width: 4px; height: 20px; background: #8a5a3a; }
+  .lamp-shade {
+    position: absolute; left: 0; top: 0; width: 22px; height: 20px;
+    background: #F0B34A; border-radius: 4px 4px 10px 10px;
+    box-shadow: 0 8px 16px rgba(240,179,74,.45);
+  }
+
+  .nightstand {
+    position: absolute; left: 200px; top: 428px; width: 52px; height: 70px;
+    background: #C98962; border-radius: 4px;
+    box-shadow: 0 6px 0 #A86B48;
+  }
+  .nightstand::after {
+    content: ""; position: absolute; left: 14px; top: 28px; width: 24px; height: 6px;
+    background: #8a5a3a; border-radius: 2px;
+  }
+
+  .rug {
+    position: absolute; left: 48px; top: 500px; width: 294px; height: 86px;
+    background: #E8C9A8;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 6px #d4b08a, 0 6px 0 rgba(160,110,60,.15);
+  }
+
+  .floor-fade {
+    position: absolute; left: 0; right: 0; top: 470px; height: 230px;
+    background: linear-gradient(180deg, transparent, var(--floor) 28%, var(--floor-deep));
+    pointer-events: none;
+  }
+
+  /* cat */
+  .cat {
+    position: absolute; left: 248px; top: 236px; width: 74px; height: 58px;
+    z-index: 5;
+  }
+  .cat-body {
+    position: absolute; left: 8px; top: 18px; width: 54px; height: 32px;
+    background: var(--cat); border-radius: 20px 22px 16px 16px;
+    box-shadow: 0 4px 0 var(--cat-dark);
+  }
+  .cat-head {
+    position: absolute; left: 36px; top: 2px; width: 28px; height: 26px;
+    background: var(--cat); border-radius: 50%;
+  }
+  .cat-ear {
+    position: absolute; width: 0; height: 0;
+    border-left: 6px solid transparent; border-right: 6px solid transparent;
+    border-bottom: 12px solid var(--cat-dark);
+    top: -6px;
+  }
+  .cat-ear.l { left: 36px; }
+  .cat-ear.r { left: 54px; }
+  .cat-tail {
+    position: absolute; left: 0; top: 20px; width: 16px; height: 8px;
+    background: var(--cat-dark); border-radius: 8px 0 0 8px;
+    transform: rotate(-20deg);
+  }
+  .cat-eye {
+    position: absolute; top: 11px; width: 4px; height: 5px; background: #3a241c; border-radius: 50%;
+  }
+  .cat-eye.l { left: 44px; }
+  .cat-eye.r { left: 54px; }
+
+  .hud {
+    position: absolute; left: 0; right: 0; top: 0; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+  .hud .title {
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 16px; letter-spacing: 0.12em;
+  }
+  .hud .meta { font-size: 13px; color: var(--ink-soft); }
+
+  /* bins */
+  #bins {
+    position: absolute; left: 10px; right: 10px; bottom: 14px;
+    height: 118px; display: flex; gap: 8px; z-index: 6;
+  }
+  .bin {
+    flex: 1; position: relative;
+    background: linear-gradient(180deg, #F3E0C4, #E6CBA8);
+    border: 3px solid #5C3D32;
+    border-radius: 14px 14px 10px 10px;
+    box-shadow: 0 6px 0 #c9a07a, inset 0 8px 0 rgba(255,255,255,.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+  .bin .lid {
+    position: absolute; top: -10px; left: 10px; right: 10px; height: 12px;
+    background: #A86B48; border-radius: 6px 6px 2px 2px;
+  }
+  .bin .label { font-size: 13px; letter-spacing: 0.12em; color: var(--ink); font-weight: 600; }
+  .bin .count { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  .bin.is-accept { box-shadow: 0 0 0 3px var(--sun), 0 6px 0 #c9a07a; }
+  .bin .fills {
+    position: absolute; left: 8px; right: 8px; top: 10px; bottom: 36px;
+    display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px;
+    pointer-events: none;
+  }
+  .bin .fills span {
+    width: 16px; height: 16px; border-radius: 4px;
+    background: var(--sun); opacity: .85;
+  }
+
+  /* items */
+  .item {
+    position: absolute; width: 64px; height: 64px;
+    z-index: 10; touch-action: none; cursor: grab;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 6px 0 rgba(90,50,20,.16));
+    transition: transform .12s ease;
+  }
+  .item .art { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .item.is-lift {
+    z-index: 30; cursor: grabbing;
+    transform: translate(-50%, -58%) scale(1.1);
+    filter: drop-shadow(0 14px 8px rgba(90,50,20,.28));
+    transition: none;
+  }
+  .item.is-gone { pointer-events: none; }
+
+  #toast {
+    position: absolute; left: 50%; top: 58px; transform: translateX(-50%);
+    background: rgba(92,61,50,.9); color: #F8EBD8;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px;
+    opacity: 0; pointer-events: none; z-index: 20;
+    transition: opacity .2s;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cover">
+    <svg class="cover-cat" viewBox="0 0 86 70" aria-hidden="true">
+      <ellipse cx="40" cy="48" rx="28" ry="16" fill="#D9A36A"/>
+      <circle cx="58" cy="30" r="16" fill="#D9A36A"/>
+      <polygon points="46,20 52,6 58,20" fill="#B07848"/>
+      <polygon points="62,20 70,6 74,22" fill="#B07848"/>
+      <circle cx="54" cy="30" r="2.2" fill="#3a241c"/>
+      <circle cx="64" cy="30" r="2.2" fill="#3a241c"/>
+      <path d="M8 42 Q2 28 16 34" stroke="#B07848" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <h1>午后归篮</h1>
+    <div class="sub">第 1 关 · 卧室</div>
+    <p class="hint">把散落的物件拖进对应的篮子里。<br>画面是占位稿，正式风格会换成美术的暖色插画。</p>
+    <button class="start" id="begin" type="button">开始整理</button>
+  </div>
+
+  <div id="game">
+    <div class="hud">
+      <div class="title">午后归篮</div>
+      <div class="meta"><span id="progress">0 / 10</span> · <span id="clock">0.0</span> 秒</div>
+    </div>
+    <div class="curtain l"></div>
+    <div class="curtain r"></div>
+    <div class="sky"></div>
+    <div class="sill"></div>
+    <div class="cat" id="cat">
+      <div class="cat-tail"></div>
+      <div class="cat-ear l"></div>
+      <div class="cat-ear r"></div>
+      <div class="cat-body"></div>
+      <div class="cat-head"></div>
+      <div class="cat-eye l"></div>
+      <div class="cat-eye r"></div>
+    </div>
+    <div class="bed">
+      <div class="headboard"></div>
+      <div class="mattress"></div>
+      <div class="pillow"></div>
+      <div class="pillow b"></div>
+      <div class="quilt"></div>
+    </div>
+    <div class="desk">
+      <div class="lamp"><div class="lamp-shade"></div><div class="lamp-pole"></div></div>
+      <div class="desk-top"></div>
+      <div class="desk-leg l"></div>
+      <div class="desk-leg r"></div>
+    </div>
+    <div class="nightstand"></div>
+    <div class="floor-fade"></div>
+    <div class="rug"></div>
+    <div id="items"></div>
+    <div id="bins"></div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="win" class="hidden">
+    <h1>整理完了</h1>
+    <div class="sub" id="win-time"></div>
+    <button class="start" id="again" type="button">再整理一次</button>
+  </div>
+</div>
+
+<script>
+const LEVEL = {
+  id: "level-01",
+  name: "卧室",
+  categories: [
+    { id: "clothes", name: "衣物" },
+    { id: "bedside", name: "床头" },
+    { id: "desk", name: "桌面" }
+  ],
+  items: [
+    { id: "shirt", name: "衬衫", category: "clothes", x: 128, y: 344 },
+    { id: "scarf", name: "围巾", category: "clothes", x: 214, y: 314 },
+    { id: "sock", name: "袜子", category: "clothes", x: 92, y: 484 },
+    { id: "slipper", name: "拖鞋", category: "clothes", x: 168, y: 284 },
+    { id: "glasses", name: "眼镜", category: "bedside", x: 226, y: 364 },
+    { id: "mug", name: "杯子", category: "bedside", x: 226, y: 404 },
+    { id: "phone", name: "手机", category: "bedside", x: 250, y: 454 },
+    { id: "book", name: "书", category: "desk", x: 86, y: 414 },
+    { id: "notebook", name: "本子", category: "desk", x: 328, y: 454 },
+    { id: "pen", name: "笔", category: "desk", x: 300, y: 494 }
+  ]
+};
+
+const ICONS = {
+  sock: `<svg viewBox="0 0 64 64"><path d="M24 10h16v22c0 4 2 8 8 10 8 3 12 10 8 16-3 5-12 6-18 2-8-5-16-8-16-18V10z" fill="#E8A090" stroke="#5C3D32" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 16h16" stroke="#5C3D32" stroke-width="2" opacity=".4"/></svg>`,
+  shirt: `<svg viewBox="0 0 64 64"><path d="M18 16 L32 12 L46 16 L56 24 L48 30 L48 54 H16 V30 L8 24 Z" fill="#F3E4D0" stroke="#5C3D32" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 12 L36 22 L32 26 L28 22 Z" fill="#E8A090" stroke="#5C3D32" stroke-width="2"/></svg>`,
+  slipper: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="22" ry="12" fill="#C98962" stroke="#5C3D32" stroke-width="2.4"/><path d="M18 38 Q32 22 48 36" fill="#E8C9A0" stroke="#5C3D32" stroke-width="2.4"/></svg>`,
+  glasses: `<svg viewBox="0 0 64 64"><circle cx="22" cy="34" r="10" fill="none" stroke="#5C3D32" stroke-width="3"/><circle cx="44" cy="34" r="10" fill="none" stroke="#5C3D32" stroke-width="3"/><path d="M32 34h2M12 34h-4M54 34h4" stroke="#5C3D32" stroke-width="3" stroke-linecap="round"/></svg>`,
+  book: `<svg viewBox="0 0 64 64"><path d="M16 14h28a4 4 0 0 1 4 4v32a4 4 0 0 0-4-4H16V14z" fill="#E8A090"/><rect x="14" y="12" width="28" height="40" rx="3" fill="#F6E6C8" stroke="#5C3D32" stroke-width="2.4"/><path d="M20 20h16M20 28h14M20 36h12" stroke="#A86B48" stroke-width="2" stroke-linecap="round"/></svg>`,
+  mug: `<svg viewBox="0 0 64 64"><rect x="16" y="18" width="26" height="30" rx="6" fill="#F3E4D0" stroke="#5C3D32" stroke-width="2.4"/><path d="M42 24h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#5C3D32" stroke-width="2.4"/><path d="M20 18c2-6 10-8 16-4" stroke="#A86B48" stroke-width="2" fill="none" opacity=".5"/></svg>`,
+  phone: `<svg viewBox="0 0 64 64"><rect x="22" y="10" width="20" height="44" rx="4" fill="#7A5648" stroke="#5C3D32" stroke-width="2.4"/><rect x="25" y="16" width="14" height="28" rx="1" fill="#F6E6C8"/><circle cx="32" cy="48" r="2" fill="#F0B34A"/></svg>`,
+  pen: `<svg viewBox="0 0 64 64"><path d="M18 46 L40 14 L48 20 L26 52 Z" fill="#A8B892" stroke="#5C3D32" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 46 L14 54 L22 50" fill="#5C3D32"/><path d="M40 14 L48 20" stroke="#F0B34A" stroke-width="3"/></svg>`,
+  notebook: `<svg viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="42" rx="3" fill="#A8B892" stroke="#5C3D32" stroke-width="2.4"/><path d="M22 12v42" stroke="#F6E6C8" stroke-width="3"/><path d="M28 22h16M28 30h16M28 38h12" stroke="#F6E6C8" stroke-width="2" stroke-linecap="round"/></svg>`,
+  scarf: `<svg viewBox="0 0 64 64"><path d="M14 18 Q32 8 50 22 Q40 28 32 22 Q22 30 16 26 Z" fill="#E8A090" stroke="#5C3D32" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 24 Q26 40 22 54 M36 24 Q40 42 44 54" fill="none" stroke="#E8A090" stroke-width="7" stroke-linecap="round"/><path d="M28 24 Q26 40 22 54 M36 24 Q40 42 44 54" fill="none" stroke="#5C3D32" stroke-width="2.2"/></svg>`
+};
+
+const cssX = (x) => x;
+const cssY = (y) => 844 - y; // Cocos origin is bottom-left; preview uses top-left
+
+const itemsEl = document.getElementById('items');
+const binsEl = document.getElementById('bins');
+const cover = document.getElementById('cover');
+const win = document.getElementById('win');
+const toast = document.getElementById('toast');
+
+let startedAt = 0;
+let ticking = false;
+let collected = new Set();
+let drag = null;
+
+function toastMsg(s) {
+  toast.textContent = s;
+  toast.classList.add('show');
+  clearTimeout(toastMsg._t);
+  toastMsg._t = setTimeout(() => toast.classList.remove('show'), 900);
+}
+
+function renderBins() {
+  binsEl.innerHTML = LEVEL.categories.map(c => `
+    <div class="bin" data-id="${c.id}" id="bin-${c.id}">
+      <div class="lid"></div>
+      <div class="fills"></div>
+      <div class="label">${c.name}</div>
+      <div class="count" data-count>0 / ${LEVEL.items.filter(i => i.category === c.id).length}</div>
+    </div>`).join('');
+}
+
+function updateCounts() {
+  for (const c of LEVEL.categories) {
+    const n = LEVEL.items.filter(i => i.category === c.id && collected.has(i.id)).length;
+    const total = LEVEL.items.filter(i => i.category === c.id).length;
+    const el = document.querySelector(`#bin-${c.id} [data-count]`);
+    if (el) el.textContent = `${n} / ${total}`;
+    const fills = document.querySelector(`#bin-${c.id} .fills`);
+    if (fills) fills.innerHTML = Array.from({length: n}, () => '<span></span>').join('');
+  }
+  document.getElementById('progress').textContent = `${collected.size} / ${LEVEL.items.length}`;
+}
+
+function iconFor(id) { return ICONS[id] || ICONS.book; }
+
+function spawnItems() {
+  itemsEl.innerHTML = '';
+  collected.clear();
+  for (const it of LEVEL.items) {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.dataset.id = it.id;
+    el.dataset.category = it.category;
+    el.style.left = cssX(it.x) + 'px';
+    el.style.top = cssY(it.y) + 'px';
+    el.innerHTML = `<div class="art">${iconFor(it.id)}</div>`;
+    el.addEventListener('pointerdown', onDown);
+    itemsEl.appendChild(el);
+  }
+  updateCounts();
+}
+
+function onDown(e) {
+  if (!ticking) return;
+  const el = e.currentTarget;
+  el.setPointerCapture(e.pointerId);
+  const rect = document.getElementById('stage').getBoundingClientRect();
+  const scale = rect.width / 390;
+  drag = {
+    el,
+    dx: (e.clientX - rect.left) / scale - parseFloat(el.style.left),
+    dy: (e.clientY - rect.top) / scale - parseFloat(el.style.top),
+    homeX: parseFloat(el.style.left),
+    homeY: parseFloat(el.style.top)
+  };
+  el.classList.add('is-lift');
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onUp);
+}
+
+function onMove(e) {
+  if (!drag) return;
+  const rect = document.getElementById('stage').getBoundingClientRect();
+  const scale = rect.width / 390;
+  const x = (e.clientX - rect.left) / scale - drag.dx;
+  const y = (e.clientY - rect.top) / scale - drag.dy;
+  drag.el.style.left = x + 'px';
+  drag.el.style.top = y + 'px';
+}
+
+function binUnder(el) {
+  const stage = document.getElementById('stage').getBoundingClientRect();
+  const scale = stage.width / 390;
+  const r = el.getBoundingClientRect();
+  const cx = (r.left + r.width / 2 - stage.left) / scale;
+  const cy = (r.top + r.height / 2 - stage.top) / scale;
+  for (const bin of binsEl.querySelectorAll('.bin')) {
+    const br = bin.getBoundingClientRect();
+    const left = (br.left - stage.left) / scale;
+    const top = (br.top - stage.top) / scale;
+    const right = (br.right - stage.left) / scale;
+    const bottom = (br.bottom - stage.top) / scale;
+    if (cx >= left && cx <= right && cy >= top && cy <= bottom) return bin;
+  }
+  return null;
+}
+
+function onUp(e) {
+  if (!drag) return;
+  const el = drag.el;
+  el.releasePointerCapture?.(e.pointerId);
+  el.removeEventListener('pointermove', onMove);
+  el.removeEventListener('pointerup', onUp);
+  el.removeEventListener('pointercancel', onUp);
+  el.classList.remove('is-lift');
+  const bin = binUnder(el);
+  const ok = bin && bin.dataset.id === el.dataset.category;
+  if (ok) {
+    collected.add(el.dataset.id);
+    bin.classList.add('is-accept');
+    setTimeout(() => bin.classList.remove('is-accept'), 380);
+    el.classList.add('is-gone');
+    el.style.transition = 'left .28s ease, top .28s ease, opacity .28s ease, transform .28s ease';
+    const br = bin.getBoundingClientRect();
+    const stage = document.getElementById('stage').getBoundingClientRect();
+    const scale = stage.width / 390;
+    el.style.left = ((br.left + br.width / 2 - stage.left) / scale) + 'px';
+    el.style.top = ((br.top + br.height / 2 - stage.top) / scale) + 'px';
+    el.style.opacity = '0';
+    el.style.transform = 'translate(-50%,-50%) scale(.3)';
+    setTimeout(() => { el.style.visibility = 'hidden'; }, 300);
+    updateCounts();
+    toastMsg('收好了');
+    if (collected.size === LEVEL.items.length) finish();
+  } else {
+    if (bin) toastMsg('不是这边');
+    el.style.transition = 'left .28s ease, top .28s ease';
+    el.style.left = drag.homeX + 'px';
+    el.style.top = drag.homeY + 'px';
+    setTimeout(() => { el.style.transition = ''; }, 300);
+  }
+  drag = null;
+}
+
+function tick() {
+  if (!ticking) return;
+  const s = (performance.now() - startedAt) / 1000;
+  document.getElementById('clock').textContent = s.toFixed(1);
+  requestAnimationFrame(tick);
+}
+
+function startGame() {
+  cover.classList.add('hidden');
+  win.classList.add('hidden');
+  spawnItems();
+  startedAt = performance.now();
+  ticking = true;
+  requestAnimationFrame(tick);
+}
+
+function finish() {
+  ticking = false;
+  const s = (performance.now() - startedAt) / 1000;
+  document.getElementById('win-time').textContent = `用时 ${s.toFixed(1)} 秒`;
+  setTimeout(() => win.classList.remove('hidden'), 420);
+}
+
+document.getElementById('begin').addEventListener('click', startGame);
+document.getElementById('again').addEventListener('click', startGame);
+renderBins();
+</script>
+</body>
+</html>
